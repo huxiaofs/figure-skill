@@ -40,8 +40,10 @@ def ok(name, cond, detail=""):
         fails.append(name)
 
 
-def run_py(script, cwd, *args, timeout=300):
-    p = subprocess.run([sys.executable, script, *args], cwd=cwd, capture_output=True, text=True, timeout=timeout)
+def run_py(script, cwd, *args, timeout=300, env=None):
+    e = dict(os.environ); e.update(env or {})
+    p = subprocess.run([sys.executable, script, *args], cwd=cwd, capture_output=True, text=True,
+                       timeout=timeout, env=e)
     return p.returncode, (p.stdout + p.stderr).strip()
 
 
@@ -187,6 +189,10 @@ else:
 print("[5b] end-to-end: build a NEW figure with the public API only")
 rc, out = run_py(os.path.join(ROOT, "verify", "smoke_new_figure.py"), tmp, os.path.join(tmp, "smoke"))
 ok("smoke test builds and verifies new figures", rc == 0, out.strip().splitlines()[-1] if out else "")
+rc2, out2 = run_py(os.path.join(ROOT, "verify", "smoke_new_figure.py"), tmp, os.path.join(tmp, "smoke_fb"),
+                   env={"FIGKIT_FONT": "Comic Neue,DejaVu Sans"})
+ok("smoke test also passes without Comic Sans (Comic Neue fallback)", rc2 == 0,
+   " ".join(l for l in out2.splitlines() if l.startswith("font:")))
 for line in out.strip().splitlines():
     if line.startswith("font:") or line.startswith("documented checks"):
         notes.append(line)

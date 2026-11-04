@@ -30,7 +30,10 @@ from matplotlib.path import Path
 
 HERE = os.path.dirname(os.path.realpath(__file__))   # realpath: the skills are often installed as symlinks
 ASSETS = os.path.abspath(os.path.join(HERE, "..", "..", "..", "assets", "fonts"))
-FONT_STACK = ["Comic Sans MS", "Comic Neue", "DejaVu Sans"]
+# override for testing or for a machine that must use a specific face:
+#   FIGKIT_FONT="Comic Neue,DejaVu Sans" python3 figure.py
+FONT_STACK = [f.strip() for f in os.environ.get("FIGKIT_FONT", "").split(",") if f.strip()] or \
+             ["Comic Sans MS", "Comic Neue", "DejaVu Sans"]
 SERIF_STACK = ["Times New Roman", "Libertine", "DejaVu Serif"]
 
 
@@ -63,13 +66,20 @@ def font_notice():
 
 
 def resolve_font(stack):
-    """Return (matplotlib family list, the family matplotlib will actually pick)."""
-    fam = fm.findfont(fm.FontProperties(family=stack), fallback_to_default=True)
+    """Return (family list filtered to fonts this machine has, the family matplotlib will actually pick).
+
+    Filtering first keeps matplotlib from logging a warning for every missing name in the preference list.
+    """
+    available = {f.name for f in fm.fontManager.ttflist}
+    usable = [f for f in stack if f in available]
+    if not usable:
+        usable = ["DejaVu Sans"]
+    fam = fm.findfont(fm.FontProperties(family=usable), fallback_to_default=True)
     try:
         picked = fm.FontProperties(fname=fam).get_name()
     except Exception:
         picked = "unknown"
-    return stack, picked
+    return usable, picked
 
 
 register_bundled_fonts()

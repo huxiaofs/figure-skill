@@ -67,6 +67,7 @@ FALLBACK, name the font used and avoid claiming the figure matches an approved o
 
 ```bash
 python3 skills/figure-design/scripts/fontcheck.py    # exit 0 ideal, 2 fallback
+FIGKIT_FONT="Comic Neue,DejaVu Sans" python3 verify/smoke_new_figure.py   # prove the fallback works
 ```
 
 ## Verify the repository

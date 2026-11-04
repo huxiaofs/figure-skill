@@ -11,6 +11,8 @@ description: Design a paper figure FROM SCRATCH from the argument it has to make
 
 ```bash
 python3 scripts/fontcheck.py      # exit 0 = ideal font in use, 2 = fallback
+# force the fallback to check a machine without Comic Sans:
+FIGKIT_FONT="Comic Neue,DejaVu Sans" python3 ../../verify/smoke_new_figure.py
 ```
 
 Resolution is automatic and printed by `figkit.font_notice()`:
