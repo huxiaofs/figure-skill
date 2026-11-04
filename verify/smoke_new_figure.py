@@ -19,42 +19,48 @@ sys.path.insert(0, os.path.join(ROOT, "skills", "pdf-figure-edit", "scripts"))
 
 from figkit import (Fig, FONT_STACK, SERIF_STACK, PASTEL, INK, GRAYT, BROWN, ORANGE, CRIM, GREENT,
                     BLUEI, font_notice, ink_gaps)  # noqa: E402
+
+GREY_MID = "#9AA1AA"
 import verify_text_and_margins as vtm  # noqa: E402
 
 
 def cartoon(outdir):
-    """Single column. Claim: a shortcut path produces the answer without touching the evidence."""
+    """Single column. Claim: the answer is produced by a prior path, not by the evidence that was consulted."""
     f = Fig(241, 196)
     f.dotted_frame(1, 1, 239, 194)
     f.rich(12, 184, [("A shortcut path skips the evidence", dict(size=7.4, color=BROWN, weight="bold"))])
     f.rich(12, 175.4, [("the answer can be right for the wrong reason", dict(size=6.6, color=ORANGE))])
 
-    # main row: history -> model -> answer
-    a = f.node(56, 148, 60, 20, "History", "blue", "person")
-    b = f.node(130, 148, 60, 20, "Model", "peach", "model")
-    c = f.node(204, 148, 58, 20, "Answer", "yellow", "check")
-    f.arrow((a["r"][0] + 2, 148), (b["l"][0] - 2, 148))
-    f.arrow((b["r"][0] + 2, 148), (c["l"][0] - 2, 148))
+    a = f.node(56, 146, 60, 20, "History", "blue", "person")
+    b = f.node(130, 146, 60, 20, "Model", "peach", "model")
+    c = f.node(204, 146, 58, 20, "Answer", "yellow", "check")
+    f.arrow((a["r"][0] + 2, 146), (b["l"][0] - 2, 146))
+    f.arrow((b["r"][0] + 2, 146), (c["l"][0] - 2, 146))
 
-    # evidence is consulted (dashed link from the model) but its result does not decide the answer
-    ev = f.node(130, 96, 62, 20, "Evidence", "gray", "doc")
-    f.curve_arrow((a["b"][0] + 8, a["b"][1] - 2), (ev["l"][0] - 2, 96), bend=.12, ls=(0, (2.4, 2)))
-    f.text(104, 116, "checked but ignored", 6.0, GRAYT, ha="left")
+    # the model does consult the evidence ...
+    ev = f.node(120, 100, 64, 20, "Evidence", "gray", "doc")
+    f.curve_arrow((120, b["b"][1]), (120, ev["t"][1]), color=INK, ls=(0, (2.4, 2)))
+    f.text(134, 124, "consults", 6.0, GRAYT, ha="left")
 
-    # the shortcut: history straight to the answer along a lane clear of every node
-    f.bypass((56, a["b"][1] - 1), (204, c["b"][1] - 1), lane_y=66, via_x=10, color=CRIM)
-    f.icon("bulb", 98, 72, 3.0)
-    f.text(104, 72, "prior", 6.0, CRIM, ha="left")
+    # ... but the answer does not follow from it
+    f.curve_arrow((ev["r"][0] + 2, 104), (196, c["b"][1] - 1), bend=-.18, ls=(0, (2, 1.6)), color=GREY_MID)
+    f.icon("cross", 172, 114, 3.4)
 
-    # magnitude, schematic
-    f.box(8, 6, 62, 44, fc=PASTEL["rose"], ec=CRIM, lw=.8, r=5, z=3)
-    f.text(14, 44, "answer support", 6.2, CRIM, "bold", ha="left")
-    f.bars(24, 18, [("with", 16, "solid"), ("no", 14, "solid")], bw=12, gap=26, label_size=6.0)
-    f.text(120, 40, "the shortcut keeps", 6.2, INK, ha="left")
-    f.text(120, 33, "the answer high", 6.2, INK, ha="left")
-    f.text(120, 24, "bars are schematic", 6.0, GRAYT, ha="left")
+    # the shortcut, on its own lane between the node row and the panel
+    f.bypass((56, a["b"][1] - 1), (204, c["b"][1] - 1), lane_y=72, via_x=10, color=CRIM)
+    f.icon("bulb", 100, 78, 3.0)
+    f.text(106, 78, "prior", 6.0, CRIM, ha="left")
 
-    f.check(keepout={"node row": (24, 136, 236, 160), "lane": (44, 60, 214, 72)}, allow=("History", "Model", "Answer", "prior"))
+    # magnitude (schematic) + the takeaway
+    f.box(8, 6, 132, 50, fc=PASTEL["rose"], ec=CRIM, lw=.8, r=5, z=3)
+    f.text(13, 47, "answer support", 6.2, CRIM, "bold", ha="left")
+    f.bars(30, 22, [("evidence", 20, "solid"), ("shortcut", 18, "solid"), ("if used", 7, "ghost")], bw=13, gap=38)
+    f.text(150, 44, "the shortcut keeps", 6.4, INK, ha="left")
+    f.text(150, 36, "the answer as high", 6.4, INK, ha="left")
+    f.text(150, 24, "bars are schematic", 6.0, GRAYT, ha="left")
+
+    f.check(keepout={"node row": (24, 134, 236, 158), "lane": (44, 66, 214, 80)},
+            allow=("History", "Model", "Answer", "prior"))
     f.save(os.path.join(outdir, "smoke_cartoon"))
     return f, os.path.join(outdir, "smoke_cartoon.pdf"), (241, 196)
 
@@ -64,22 +70,36 @@ PAPER_BLUE, PAPER_ORANGE, PAPER_GREEN = "#3157D5", "#F28E2B", "#228833"
 
 
 def restrained(outdir):
-    """Full width. Claim: closing the coverage gap closes most of the retrieval gap."""
-    f = Fig(400, 128, font=SERIF)
-    f.text(12, 116, "Closing the coverage gap closes most of the retrieval gap",
-           9.0, INK, "bold", ha="left")
-    base, x0, bw = 34, 60, 26
-    f.ax.plot([24, 300], [base, base], color="#888", lw=.7)
-    for i, (lab, h, col) in enumerate([("standard", 30, PAPER_BLUE), ("+ coverage", 66, PAPER_GREEN), ("gap", 8, "#CC6677")]):
-        cx = x0 + i * 78
+    """Full width, paper-like. Claim: closing the coverage gap closes most of the retrieval gap."""
+    W, H = 400, 148
+    f = Fig(W, H, font=SERIF)
+    f.text(12, 136, "Closing the coverage gap closes most of the retrieval gap", 9.2, INK, "bold", ha="left")
+
+    base, x0, step, bw, oracle = 34, 68, 84, 34, 88
+    f.ax.plot([28, 290], [base, base], color="#888", lw=.8)
+    f.ax.plot([28, 290], [base + oracle] * 2, color="#999", lw=.8, ls=(0, (2, 1.6)))
+    f.text(294, base + oracle, "oracle", 7.2, GRAYT, ha="left")
+    for i, (lab, h, col) in enumerate([("standard", 34, PAPER_BLUE), ("+ coverage", 74, PAPER_GREEN)]):
+        cx = x0 + i * step
         f.box(cx - bw / 2, base, bw, h, fc=col, ec="#333", lw=.6, r=1.5, z=5)
-        f.text(cx, base - 7, lab, 7.0, GRAYT)
-    f.text(312, base + 40, "retrieval", 7.4, INK, ha="left")
-    f.text(312, base + 31, "gap", 7.4, INK, ha="left")
-    f.text(12, 14, "bars are schematic; the claim is the ordering, not the height", 6.2, GRAYT, ha="left")
+        f.text(cx, base - 8, lab, 7.2, INK)
+    # the part coverage does NOT close, shown against the oracle line
+    gx = x0 + step + bw / 2 + 9
+    f.ax.annotate("", xy=(gx, base + oracle), xytext=(gx, base + 74),
+                  arrowprops=dict(arrowstyle="<->", color=CRIM, lw=.9))
+    f.text(gx + 4, base + (oracle + 74) / 2, "gap left", 7.0, CRIM, ha="left")
+
+    f.text(300, 96, "Coverage closes most of", 7.4, INK, ha="left")
+    f.text(300, 87, "the distance to the", 7.4, INK, ha="left")
+    f.text(300, 78, "oracle; the residual", 7.4, INK, ha="left")
+    f.text(300, 69, "is small.", 7.4, INK, ha="left")
+    f.text(300, 50, "bars are schematic; the", 6.6, GRAYT, ha="left")
+    f.text(300, 42, "claim is the ordering,", 6.6, GRAYT, ha="left")
+    f.text(300, 34, "not the height", 6.6, GRAYT, ha="left")
+
     f.check()
     f.save(os.path.join(outdir, "smoke_restrained"))
-    return f, os.path.join(outdir, "smoke_restrained.pdf"), (400, 128)
+    return f, os.path.join(outdir, "smoke_restrained.pdf"), (W, H)
 
 
 def main():
@@ -99,11 +119,18 @@ def main():
             problems.append("%s: wrong page size %sx%s" % (name, r.width, r.height))
         if not fonts:
             problems.append("%s: no embedded fonts" % name)
+        page = fitz.open(pdf)[0].rect
+        out_of_page = [sp["text"] for b in fitz.open(pdf)[0].get_text("dict")["blocks"]
+                       for l in b.get("lines", []) for sp in l["spans"]
+                       if sp["bbox"][0] < -0.5 or sp["bbox"][1] < -0.5
+                       or sp["bbox"][2] > page.width + 0.5 or sp["bbox"][3] > page.height + 0.5]
+        if out_of_page:
+            problems.append("%s: text outside the page: %s" % (name, out_of_page[:3]))
     # documented checks must pass on the freshly built figure
     pdf = os.path.join(outdir, "smoke_cartoon.pdf")
     # TOP-ORIGIN pt: the bars box is y-up 8..52 in a 196-tall canvas
     # TOP-ORIGIN pt (y down): the bars box is y-up 6..50 in a 196-tall canvas
-    containers = {"panel": [1, 1, 239, 194], "bars": [8, 146, 72, 190]}
+    containers = {"panel": [1, 1, 239, 194], "bars": [8, 140, 140, 190]}
     tight = vtm.check(pdf, containers, pad=0.5)
     if tight:
         problems.append("text too tight: %s" % tight[:2])
