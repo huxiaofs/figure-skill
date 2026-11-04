@@ -197,7 +197,7 @@ for f in tracked:
             continue
         if NEEDLE in s:
             abs_hits.append(f)
-ok("no /Users/admin paths in tracked files", not abs_hits, ", ".join(abs_hits[:5]))
+ok("no absolute home paths in tracked files", not abs_hits, ", ".join(abs_hits[:5]))
 ref_files = ["README.md", "docs/style-guide.md", "docs/lessons.md", "docs/workflow.md",
              "skills/figure-design/SKILL.md", "skills/pdf-figure-edit/SKILL.md",
              "works/fig1-motivation-shoes/README.md", "works/fig2-bcopd-system/README.md",
