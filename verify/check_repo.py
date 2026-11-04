@@ -183,6 +183,14 @@ else:
         err = np.abs(A[:h, :w] - B[:h, :w]).sum(axis=2).mean() / 765
         ok("TikZ rebuild within 1% of the reference", err < 0.01, "mean abs error %.4f" % err)
 
+# ---------------------------------------------------------------- 5b. the skill works end to end
+print("[5b] end-to-end: build a NEW figure with the public API only")
+rc, out = run_py(os.path.join(ROOT, "verify", "smoke_new_figure.py"), tmp, os.path.join(tmp, "smoke"))
+ok("smoke test builds and verifies new figures", rc == 0, out.strip().splitlines()[-1] if out else "")
+for line in out.strip().splitlines():
+    if line.startswith("font:") or line.startswith("documented checks"):
+        notes.append(line)
+
 # ---------------------------------------------------------------- 6. repository hygiene
 print("[6] repository hygiene")
 tracked = subprocess.run(["git", "-C", ROOT, "ls-files"], capture_output=True, text=True).stdout.split()

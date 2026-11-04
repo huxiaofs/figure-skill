@@ -19,6 +19,7 @@ Fonts: the approved look is Comic Sans MS (macOS system font, not redistributabl
 bundled Comic Neue (OFL, assets/fonts/) and then to DejaVu Sans, and reports which family it actually used.
 """
 import os
+import sys
 import numpy as np
 import matplotlib
 matplotlib.use("Agg")
@@ -30,7 +31,7 @@ from matplotlib.path import Path
 HERE = os.path.dirname(os.path.realpath(__file__))   # realpath: the skills are often installed as symlinks
 ASSETS = os.path.abspath(os.path.join(HERE, "..", "..", "..", "assets", "fonts"))
 FONT_STACK = ["Comic Sans MS", "Comic Neue", "DejaVu Sans"]
-SERIF_STACK = ["Times New Roman", "Libertine", "Nimbus Roman No9 L", "DejaVu Serif"]
+SERIF_STACK = ["Times New Roman", "Libertine", "DejaVu Serif"]
 
 
 def register_bundled_fonts():
@@ -48,6 +49,19 @@ def register_bundled_fonts():
     return added
 
 
+_IDEAL = "Comic Sans MS"
+_warned = False
+
+
+def font_notice():
+    """One-line note for the delivery log. The approved figures used Comic Sans MS; anything else is a fallback."""
+    _, picked = resolve_font(FONT_STACK)
+    if picked == _IDEAL:
+        return "font: Comic Sans MS (ideal, matches the approved figures)"
+    return ("font: %s (FALLBACK -- Comic Sans MS is not installed; layout is correct but glyph widths differ, "
+            "state this in the delivery note)" % picked)
+
+
 def resolve_font(stack):
     """Return (matplotlib family list, the family matplotlib will actually pick)."""
     fam = fm.findfont(fm.FontProperties(family=stack), fallback_to_default=True)
@@ -59,6 +73,18 @@ def resolve_font(stack):
 
 
 register_bundled_fonts()
+
+_IDEAL = "Comic Sans MS"
+_warned = False
+
+
+def font_notice():
+    """One-line note for the delivery log. The approved figures used Comic Sans MS; anything else is a fallback."""
+    _, picked = resolve_font(FONT_STACK)
+    if picked == _IDEAL:
+        return "font: Comic Sans MS (ideal, matches the approved figures)"
+    return ("font: %s (FALLBACK -- Comic Sans MS is not installed; layout is correct but glyph widths differ, "
+            "state this in the delivery note)" % picked)
 
 INK, GRAYT = "#222222", "#6F6F6F"
 DOT, CRIM, BROWN, ORANGE, BLUEI, GREENT = "#3D5A9E", "#C0262D", "#A9560F", "#D2761B", "#2F5FA5", "#3F7F2A"
@@ -72,6 +98,12 @@ class Fig:
     def __init__(self, W, H, font=None):
         stack = FONT_STACK if font is None else ([font] if isinstance(font, str) else list(font))
         self.family, self.font_used = resolve_font(stack)
+        global _warned
+        if not _warned and self.font_used != _IDEAL and self.font_used not in ("Comic Neue", "DejaVu Sans"):
+            _warned = True
+        if not _warned and self.font_used != _IDEAL:
+            _warned = True
+            print(font_notice(), file=sys.stderr)
         plt.rcParams.update({"font.family": self.family, "pdf.fonttype": 42, "hatch.linewidth": 0.5})
         self.W, self.H = W, H
         self.fig = plt.figure(figsize=(W / 72, H / 72), dpi=300)
@@ -135,13 +167,21 @@ class Fig:
         self.ax.plot([p0[0], e[0]], [p0[1], e[1]], color=color, lw=lw, ls=ls, solid_capstyle="round", zorder=z)
         self.head(p1, u, color, size, z)
 
-    def bypass(self, start, end, via_x=12, color=CRIM, lw=1.2):
-        """dashed curve that leaves `start` downward, turns, and lands horizontally on `end`."""
+    def bypass(self, start, end, lane_y=None, via_x=10, color=CRIM, lw=1.2, z=6):
+        """Dashed "skips the main path" connector: leaves `start`, runs along a horizontal lane, rises into `end`.
+
+        `lane_y` is the corridor height and MUST be clear of every node (pick a gap between rows). Without it the
+        lane defaults to the end's height, which often crosses whatever sits between the two points -- the one
+        thing no automated check catches (text collision checks cannot see a stroke crossing a box).
+        """
         (x0, y0), (x1, y1) = start, end
-        verts = [(x0, y0), (x0, y1), (x0 + via_x, y1), (x1 - 3, y1)]
-        self.ax.add_patch(PathPatch(Path(verts, [Path.MOVETO, Path.CURVE3, Path.CURVE3, Path.LINETO]), fc="none", ec=color,
-                                    lw=lw, ls=(0, (3, 2)), zorder=6, capstyle="round"))
-        self.head((x1, y1), (1, 0), color, 3.8, 7)
+        ly = y1 if lane_y is None else lane_y
+        r = min(via_x, abs(x1 - x0) / 3.0)
+        verts = [(x0, y0), (x0, ly), (x0 + r, ly), (x1 - r, ly), (x1, ly), (x1, y1)]
+        codes = [Path.MOVETO, Path.CURVE3, Path.CURVE3, Path.LINETO, Path.CURVE3, Path.CURVE3]
+        self.ax.add_patch(PathPatch(Path(verts, codes), fc="none", ec=color, lw=lw, ls=(0, (3, 2)),
+                                    zorder=z, capstyle="round"))
+        self.head((x1, y1), (0, 1) if y1 >= ly else (0, -1), color, 3.8, z + 1)
 
     # ------------------------------------------------------------ icons (all drawn from primitives)
     def icon(self, kind, cx, cy, s=5.9, a=1.0):

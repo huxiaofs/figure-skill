@@ -65,3 +65,12 @@ Each entry is a mistake that cost a round trip, and the check that now catches i
 31. **Verify claims, not memory.** The rebuild claim (0.5% mean pixel error) and the spacing numbers were
     re-measured by `verify/check_repo.py`; one of those checks caught a stale committed `.tex` that still
     pointed at an absolute path.
+
+32. **A bypass needs an explicit lane.** `figkit.bypass()` originally connected start and end directly, so it ran
+    straight through the node between them — and no automated check catches a stroke crossing a box. It now takes
+    `lane_y`; choose a corridor in a gap between rows.
+33. **The smoke test found more than the verifier did.** Building a *new* figure with only the documented API
+    surfaced both the bypass problem and two miswritten container coordinates (y-up vs top-origin). Reproducing
+    old figures cannot find interface mistakes; building a new one can.
+34. **State the font in every delivery note.** `fontcheck.py` / `figkit.font_notice()` report whether Comic Sans MS
+    (ideal) or the Comic Neue fallback was used.

@@ -7,7 +7,7 @@ description: Surgically edit text/formulas/boxes inside a VECTOR PDF figure (XeT
 
 Core idea: a vector figure PDF is a list of drawing ops. **Delete the ops of the old text, append new ops that reuse the glyphs already embedded in the file, and move/resize only the shapes you must.** Everything else stays byte-identical (verify with a pixel diff). Never rasterize, never overlay white boxes, never retype the figure.
 
-Tools (all in `scripts/`, run from this skill dir). PyMuPDF replaces poppler on this Mac (no brew/poppler installed); `pikepdf`, `fonttools`, `numpy`, `scipy`, `Pillow`, `pdfplumber` are installed. XeLaTeX exists at /Library/TeX/texbin.
+Ideal font for rebuilt figures is Comic Sans MS (`python3 ../figure-design/scripts/fontcheck.py`); Comic Neue is the bundled fallback. Tools (all in `scripts/`, run from this skill dir). PyMuPDF replaces poppler on this Mac (no brew/poppler installed); `pikepdf`, `fonttools`, `numpy`, `scipy`, `Pillow`, `pdfplumber` are installed. XeLaTeX exists at /Library/TeX/texbin.
 
 | Script | Purpose |
 |---|---|

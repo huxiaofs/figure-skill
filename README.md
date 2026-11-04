@@ -57,6 +57,18 @@ matplotlib figures pick this up automatically (`figkit.register_bundled_fonts()`
 copies Comic Neue into the user font directory so XeLaTeX and other tools can find it by name.
 `install.sh --no-fonts` skips that step.
 
+## Font policy: Comic Sans MS is the target
+
+Every approved figure used **Comic Sans MS**. It is the ideal font and the resolution order is
+`Comic Sans MS -> Comic Neue (installed) -> Comic Neue from assets/fonts -> DejaVu Sans`.
+Comic Sans MS is not redistributable, so the repository ships Comic Neue (OFL) instead; `fontcheck.py` reports
+which one a run will use, and `figkit.font_notice()` prints it for the delivery note. If the report says
+FALLBACK, name the font used and avoid claiming the figure matches an approved one exactly.
+
+```bash
+python3 skills/figure-design/scripts/fontcheck.py    # exit 0 ideal, 2 fallback
+```
+
 ## Verify the repository
 
 ```bash
@@ -64,7 +76,9 @@ python3 verify/check_repo.py          # compile + measure everything (~2 min)
 python3 verify/check_repo.py --no-tex # skip the LaTeX step
 ```
 
-It regenerates the figures, measures them, and fails if a documented number stops being true: fig1 size and
+It also builds **two brand-new figures** with only the public API (`verify/smoke_new_figure.py`, also runnable
+alone) — that is the test of whether the skill is actually usable, as opposed to merely reproducing old work.
+It regenerates the existing figures, measures them, and fails if a documented number stops being true: fig1 size and
 text fit, the 1.6 pt band clearance, the kit's guards, font resolution, the 0.5% rebuild fidelity, and stray
 absolute paths. Run it after changing anything in `skills/` or `works/`.
 

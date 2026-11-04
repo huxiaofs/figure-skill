@@ -5,6 +5,36 @@ description: Design a paper figure FROM SCRATCH from the argument it has to make
 
 # Designing a paper figure from the argument
 
+## Font policy (read before drawing)
+
+**The ideal font is Comic Sans MS.** Every approved figure used it; it is the target look. Run
+
+```bash
+python3 scripts/fontcheck.py      # exit 0 = ideal font in use, 2 = fallback
+```
+
+Resolution is automatic and printed by `figkit.font_notice()`:
+
+```
+Comic Sans MS (macOS system font) -> Comic Neue (if installed) -> Comic Neue from assets/fonts -> DejaVu Sans
+```
+
+- Comic Sans MS **cannot be redistributed**, so the repository ships Comic Neue (SIL OFL 1.1) instead.
+- If the report says FALLBACK, the layout is correct but glyph widths differ: **state the font actually used in
+  the delivery note**, and run on a machine with Comic Sans MS when a figure must match an approved one exactly.
+- For a restrained figure inside a LaTeX paper, use the paper's body face via `SERIF_STACK`
+  (Times New Roman -> Libertine -> DejaVu Serif), not Comic Sans.
+
+## Does the skill work?
+
+```bash
+python3 ../../verify/smoke_new_figure.py
+```
+
+builds two NEW figures (cartoon single-column, restrained full-width) with the public API only, runs the
+documented checks, and prints the font used. If that passes, the toolkit is usable; `verify/check_repo.py`
+additionally re-measures every historical claim.
+
 > **STEP 0 - choose the skeleton from the claim. Do not default to "before/after rows".**
 > The shoes/watch figure used paired rows because its claim was an intervention ("remove X, Y persists").
 > Reusing that skeleton for every figure is the failure mode the user already called out. Ask first:
@@ -47,7 +77,9 @@ From the working figure (`examples/fig1_motivation_1col.py`). **That script gene
 - Icon cards: a rounded square + a small vector icon + a magnifier badge in the corner. Icons are drawn from primitives (polygon shoe, rounded-rect watch/band, hexagon+star, bulb, scissors, graduation cap). **No emoji, no icon fonts** - they break on other machines and look wrong at small sizes.
 - Highlight the persistent item with a ring around the target chip. The first web draft used a hand-wobbled ring; the user called it a crooked line. Final rule: ONE smooth rounded rectangle (`ring()`), ~1.1-1.6 pt outside the chip, round caps. Hand-drawn feel comes from icon style and the dashed bypass, not from jittered outlines. Keep jitter only for the red cross-outs.
 - Cross-out: `red_x()` draws two slightly-jittered strokes, not a glyph.
-- Show a bypass as a dashed curved path (quadratic bezier) that leaves the evidence group, travels *under* the model, and lands on the target chip - visually "skips the evidence". Label it once with a bulb icon.
+- Show a bypass as a dashed path that leaves the source, runs along a horizontal lane, and rises into the target.
+  **Pass `lane_y` explicitly** and keep that lane clear of every node: `check()` validates text, not strokes
+  crossing boxes, so a bypass drawn at the wrong height will silently run straight through your nodes.
 - Colour roles (final): brown #A9560F = row titles incl. the 'removed' row; orange #D2761B = explanatory sub-line; crimson #C0262D = the failing target, 'direct' evidence labels, the prior path. Do not make a row title red just because it describes a failure.
 - Line rhythm shared with Figure 2: dotted outer frame, row boxes dashed (3.4, 2.4) at ~0.75pt, inner boxes same dash at ~0.6-0.8pt.
 - Spacing rule: neighbouring frames get 1.5-2.2 pt of visible air (measure ink gaps with `pdf-figure-edit/scripts/verify_gaps.py`-style column scans; 0.7pt reads as touching). Text must have >=1pt padding to its box edge, descenders included.
