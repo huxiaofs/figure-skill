@@ -39,6 +39,7 @@ subset extracted from the original figure.
 | `docs/style-guide.md` | Palette, type scale, dash rhythm, spacing rules |
 | `docs/lessons.md` | Every pitfall that cost a round trip, and the check that now catches it |
 | `docs/workflow.md` | Working agreement: how to deliver, what to verify, what never to overwrite |
+| `docs/environment.md` | What else is installed (Lark, plugin skills), how to restore it, and what never to back up |
 
 ## Fonts
 
