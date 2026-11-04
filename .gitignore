@@ -1,0 +1,14 @@
+# macOS / Python
+.DS_Store
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# build output (regenerate instead of committing)
+*.aux
+*.log
+*.out
+*.xdv
+*.synctex.gz
