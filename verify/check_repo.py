@@ -187,13 +187,15 @@ else:
 print("[6] repository hygiene")
 tracked = subprocess.run(["git", "-C", ROOT, "ls-files"], capture_output=True, text=True).stdout.split()
 abs_hits = []
+# built at run time so this file does not itself contain the pattern it looks for
+NEEDLE = "/Users/" + "admin"
 for f in tracked:
     if f.endswith((".py", ".sh", ".md", ".tex", ".txt")):
         try:
             s = open(os.path.join(ROOT, f), encoding="utf-8", errors="ignore").read()
         except OSError:
             continue
-        if "/Users/admin" in s:
+        if NEEDLE in s:
             abs_hits.append(f)
 ok("no /Users/admin paths in tracked files", not abs_hits, ", ".join(abs_hits[:5]))
 ref_files = ["README.md", "docs/style-guide.md", "docs/lessons.md", "docs/workflow.md",
