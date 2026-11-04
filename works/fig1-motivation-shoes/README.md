@@ -8,7 +8,9 @@ Comic Sans MS, clean (non-jittered) highlight rings, bcopd dash rhythm, 1.5-2 pt
 | `fig1_motivation_1col.pdf` | the first web version (Poppins) |
 | `fig1_motivation_1col_unified.pdf` | first restyle: Comic Sans, clean red rings, unified dashes |
 | `fig1_motivation_1col_unified_v2.pdf` | **approved final look**: spacing fixes, row title in brown |
-| `generate_fig1.py` | regenerates the approved look (Comic Sans MS) |
+| `generate_fig1.py` | regenerates the approved look (Comic Sans MS, else bundled Comic Neue) |
+| `verify_gaps_fig1.py` | word-multiset equality + ink gaps at the four spots that were argued over |
+| `measure_ring_fig1.py` | ring continuity on all four edges + text padding inside the band and pill |
 
 ## What the figure argues
 
@@ -31,4 +33,5 @@ support comparison.
 ```bash
 python3 generate_fig1.py      # writes fig1_motivation_1col.pdf/.png in the current directory
 ```
-Needs `Comic Sans MS`; on Linux the script falls back to DejaVu Serif and the look changes.
+Falls back to the bundled Comic Neue (OFL) when Comic Sans MS is absent; only without both does it drop to
+DejaVu Sans, where the look changes noticeably.

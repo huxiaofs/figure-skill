@@ -14,7 +14,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.patches import FancyBboxPatch, Circle, Polygon, Rectangle
 
-plt.rcParams.update({"font.family": ["Times New Roman", "DejaVu Serif"], "pdf.fonttype": 42,
+SERIF = ["Times New Roman", "Libertine", "Nimbus Roman No9 L", "DejaVu Serif"]
+plt.rcParams.update({"font.family": SERIF, "pdf.fonttype": 42,
                      "mathtext.fontset": "stix", "hatch.linewidth": .5})
 
 INK, GREY, LGREY = "#1F2937", "#6B7280", "#D9D9D9"

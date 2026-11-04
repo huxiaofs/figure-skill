@@ -20,6 +20,12 @@ rendered output, not from taste.
 - Math: `mathspec` / Comic Sans letters + upright Greek echo the XeTeX cartoons; in matplotlib use
   `mathtext.fontset: stix` and real subscripts, never Unicode sub/superscript characters.
 
+### Font resolution
+
+`Comic Sans MS -> Comic Neue -> Comic Neue from assets/fonts -> DejaVu Sans`, resolved automatically by
+`figkit.Fig()` and printed by `Fig.font_used`. Comic Neue is close but not identical: verify widths after
+switching (the `fit_text` guard raises instead of silently shrinking below 6 pt).
+
 ## Colour roles
 
 | Token | Hex | Use |

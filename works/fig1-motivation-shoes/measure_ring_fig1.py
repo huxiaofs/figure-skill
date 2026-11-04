@@ -1,3 +1,13 @@
+"""Figure-specific measurement for works/fig1-motivation-shoes.
+
+WHAT IT DOES: checks that the "Sports Watch" highlight ring is continuous on all four edges (a jittered or
+broken outline shows up as coverage < 1.0), and that text keeps padding inside the band / pill.
+WHY IT MATTERS: the first web version had a hand-wobbled ring; the reviewer called it a crooked line. This is
+how "the ring is clean" was verified instead of eyeballed.
+
+    python3 measure_ring.py generated_fig1.pdf
+"""
+
 import sys
 import fitz
 import numpy as np

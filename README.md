@@ -34,9 +34,46 @@ subset extracted from the original figure.
 | `works/fig1-motivation-shoes/` | Motivation figure (single column) + generator + the reviewed, final look |
 | `works/fig1-opd-motivation/` | Two design drafts for a different paper, showing how the skeleton changes with the claim |
 | `works/design-tests/` | Transfer tests: same kit, different claims (paired rows / loop) |
+| `assets/fonts/` | Comic Neue Regular/Bold (OFL, redistributable) + the 6-glyph FontAwesome subset |
+| `verify/check_repo.py` | Re-measures every claim in these docs on the current machine |
 | `docs/style-guide.md` | Palette, type scale, dash rhythm, spacing rules |
 | `docs/lessons.md` | Every pitfall that cost a round trip, and the check that now catches it |
 | `docs/workflow.md` | Working agreement: how to deliver, what to verify, what never to overwrite |
+
+## Fonts
+
+The approved look is **Comic Sans MS**, a macOS system font that cannot be redistributed, so it is not shipped.
+The repository ships **Comic Neue** (SIL OFL 1.1, `assets/fonts/OFL-ComicNeue.txt`) as the closest open
+equivalent, plus the 6-glyph FontAwesome subset extracted from the original figure (schematic icons are all
+drawn from primitives, so no other icon font is needed).
+
+Resolution order everywhere (`figkit`, `generate_fig1.py`, the TikZ preamble):
+
+```
+Comic Sans MS  ->  Comic Neue (installed)  ->  Comic Neue from assets/fonts (no install needed)  ->  DejaVu Sans
+```
+
+matplotlib figures pick this up automatically (`figkit.register_bundled_fonts()`); `install.sh` additionally
+copies Comic Neue into the user font directory so XeLaTeX and other tools can find it by name.
+`install.sh --no-fonts` skips that step.
+
+## Verify the repository
+
+```bash
+python3 verify/check_repo.py          # compile + measure everything (~2 min)
+python3 verify/check_repo.py --no-tex # skip the LaTeX step
+```
+
+It regenerates the figures, measures them, and fails if a documented number stops being true: fig1 size and
+text fit, the 1.6 pt band clearance, the kit's guards, font resolution, the 0.5% rebuild fidelity, and stray
+absolute paths. Run it after changing anything in `skills/` or `works/`.
+
+## Where figure-specific scripts live
+
+Scripts whose coordinates only make sense for one figure are kept **next to that figure** under
+`works/<figure>/`, with a header stating which figure they belong to and why the numbers are hard-coded.
+Generic helpers live in `skills/*/scripts/`. When a new figure needs a bespoke measurement, add it to its
+`works/` folder rather than deleting it — the hard-coded windows are the knowledge.
 
 ## Start here
 

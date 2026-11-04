@@ -14,6 +14,20 @@ This generates the state the user settled on after review (== figures/fig1_motiv
 
   python3 fig1_motivation_1col.py      -> fig1_motivation_1col.pdf + .png
 """
+import os
+import sys
+
+# Font: Comic Sans MS if the machine has it (the approved look), else the bundled Comic Neue (OFL).
+import matplotlib.font_manager as _fm
+for _d in (os.path.join(os.path.dirname(os.path.realpath(__file__)), "..", "..", "assets", "fonts"),
+           os.path.join(os.path.dirname(os.path.realpath(__file__)), "..", "..", "..", "assets", "fonts")):
+    if os.path.isdir(_d):
+        for _f in sorted(os.listdir(_d)):
+            if _f.lower().endswith(".ttf"):
+                _fm.fontManager.addfont(os.path.join(_d, _f))
+        break
+FONT = ["Comic Sans MS", "Comic Neue", "DejaVu Sans"]
+
 import numpy as np
 import matplotlib
 matplotlib.use("Agg")
@@ -21,8 +35,7 @@ import matplotlib.pyplot as plt
 from matplotlib.patches import FancyBboxPatch, Circle, Polygon, PathPatch, Rectangle
 from matplotlib.path import Path
 
-FONT = "Comic Sans MS"
-plt.rcParams.update({"font.family": [FONT, "DejaVu Sans"], "pdf.fonttype": 42,
+plt.rcParams.update({"font.family": FONT, "pdf.fonttype": 42,
                      "mathtext.fontset": "dejavusans", "hatch.linewidth": 0.5})
 
 INK, GRAYT = "#222222", "#6F6F6F"

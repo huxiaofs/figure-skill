@@ -14,13 +14,51 @@ the look and the guard-rails that caught real mistakes:
   lint(pdf, containers)           text-inside-container check using PyMuPDF spans
 
 Style constants are the ones the user approved (see figure-design/SKILL.md).
+
+Fonts: the approved look is Comic Sans MS (macOS system font, not redistributable). This kit falls back to the
+bundled Comic Neue (OFL, assets/fonts/) and then to DejaVu Sans, and reports which family it actually used.
 """
+import os
 import numpy as np
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import matplotlib.font_manager as fm
 from matplotlib.patches import FancyBboxPatch, Circle, Polygon, PathPatch, Rectangle, Ellipse
 from matplotlib.path import Path
+
+HERE = os.path.dirname(os.path.realpath(__file__))   # realpath: the skills are often installed as symlinks
+ASSETS = os.path.abspath(os.path.join(HERE, "..", "..", "..", "assets", "fonts"))
+FONT_STACK = ["Comic Sans MS", "Comic Neue", "DejaVu Sans"]
+SERIF_STACK = ["Times New Roman", "Libertine", "Nimbus Roman No9 L", "DejaVu Serif"]
+
+
+def register_bundled_fonts():
+    """Make the TTFs shipped in assets/fonts visible to matplotlib (no system install needed)."""
+    if not os.path.isdir(ASSETS):
+        return []
+    added = []
+    for f in sorted(os.listdir(ASSETS)):
+        if f.lower().endswith((".ttf", ".otf")):
+            try:
+                fm.fontManager.addfont(os.path.join(ASSETS, f))
+                added.append(f)
+            except Exception:
+                pass
+    return added
+
+
+def resolve_font(stack):
+    """Return (matplotlib family list, the family matplotlib will actually pick)."""
+    fam = fm.findfont(fm.FontProperties(family=stack), fallback_to_default=True)
+    try:
+        picked = fm.FontProperties(fname=fam).get_name()
+    except Exception:
+        picked = "unknown"
+    return stack, picked
+
+
+register_bundled_fonts()
 
 INK, GRAYT = "#222222", "#6F6F6F"
 DOT, CRIM, BROWN, ORANGE, BLUEI, GREENT = "#3D5A9E", "#C0262D", "#A9560F", "#D2761B", "#2F5FA5", "#3F7F2A"
@@ -31,8 +69,10 @@ MIN_FONT = 6.0
 
 
 class Fig:
-    def __init__(self, W, H, font="Comic Sans MS"):
-        plt.rcParams.update({"font.family": [font, "DejaVu Sans"], "pdf.fonttype": 42, "hatch.linewidth": 0.5})
+    def __init__(self, W, H, font=None):
+        stack = FONT_STACK if font is None else ([font] if isinstance(font, str) else list(font))
+        self.family, self.font_used = resolve_font(stack)
+        plt.rcParams.update({"font.family": self.family, "pdf.fonttype": 42, "hatch.linewidth": 0.5})
         self.W, self.H = W, H
         self.fig = plt.figure(figsize=(W / 72, H / 72), dpi=300)
         self.ax = self.fig.add_axes([0, 0, 1, 1]); self.ax.set_xlim(0, W); self.ax.set_ylim(0, H); self.ax.axis("off")

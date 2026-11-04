@@ -1,4 +1,15 @@
-"""verify_gaps.py orig.pdf new.pdf  -> words equality + vertical ink-run gaps at 4 spots (600 dpi, pt)."""
+"""Figure-specific measurement, kept next to the figure it was written for.
+
+FIGURE: works/fig1-motivation-shoes (241 x 252 bp).
+WHAT IT DOES: word-multiset equality between two revisions, plus vertical ink-run gaps at the four places
+that were argued over (band vs rows, red boxes vs panel edge, pill ring vs panel edge).
+WHY THE COORDINATES ARE HARD-CODED: that is the knowledge — these windows are where the text-free gaps are.
+Reuse pattern: copy this file next to a new figure, replace the windows, keep the method. Generic helpers live
+in skills/pdf-figure-edit/scripts/gaps.py and figure-design/scripts/figkit.py (ink_gaps).
+
+    python3 verify_gaps.py orig.pdf new.pdf
+"""
+
 import sys
 import fitz
 import numpy as np

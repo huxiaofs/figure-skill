@@ -1,9 +1,16 @@
 \documentclass[border=0bp]{standalone}
 \usepackage{fontspec,mathspec}
 \usepackage{xcolor,amsmath}
-\setmainfont{Comic Sans MS}
-\setmathsfont(Digits,Latin,Greek){Comic Sans MS}
-\newfontface\FA[Path=/Users/admin/.claude/skills/pdf-figure-edit/rebuild/fonts/]{FAsub.ttf}
+\IfFontExistsTF{Comic Sans MS}{%
+  \setmainfont{Comic Sans MS}\setmathsfont(Digits,Latin,Greek){Comic Sans MS}%
+}{\IfFontExistsTF{Comic Neue}{%
+  \setmainfont{Comic Neue}\setmathsfont(Digits,Latin,Greek){Comic Neue}%
+}{%
+  % fall back to the Comic Neue shipped in assets/fonts (OFL): no system install needed
+  \setmainfont{ComicNeue-Regular.ttf}[Path=/private/tmp/fs-build/assets/fonts/,BoldFont=ComicNeue-Bold.ttf]%
+  \setmathsfont(Digits,Latin,Greek)[Path=/private/tmp/fs-build/assets/fonts/,BoldFont=ComicNeue-Bold.ttf]{ComicNeue-Regular.ttf}%
+}}
+\newfontface\FA[Path=/private/tmp/fs-build/assets/fonts/]{FAsub.ttf}
 \usepackage{tikz}
 \definecolor{c3a5ba0}{rgb}{0.227,0.357,0.627}
 \definecolor{cffd43b}{rgb}{1,0.831,0.231}

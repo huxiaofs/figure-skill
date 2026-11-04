@@ -12,3 +12,6 @@ venv/
 *.out
 *.xdv
 *.synctex.gz
+
+# debug output from compare.py
+*_overlay.png

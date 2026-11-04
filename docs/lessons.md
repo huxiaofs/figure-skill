@@ -47,3 +47,21 @@ Each entry is a mistake that cost a round trip, and the check that now catches i
 23. `python3 -I` hides user-site packages — do not use it with these scripts.
 24. zsh: `echo ===` with no quotes errors ("= not found"). Quote it.
 25. Long multi-line Bash output can hang the tool channel: write scripts to files, redirect to a file, read it.
+
+## Repository maintenance (learned while packaging this repo)
+
+26. **A span bbox carries the font's leading.** A 6 pt run measures ~8.8 pt tall, so a text-in-box check fails
+    on tight decorative bands even when the ink fits. Check ink gaps for those; reserve bbox margins for real
+    containers.
+27. **Scripts that read `sys.argv` at import time cannot be imported.** Test such tools by executing them on a
+    real file (that also proves they work on the right kind of input), and keep import checks for libraries.
+28. **Skills are installed as symlinks.** Resolve bundled assets with `os.path.realpath(__file__)`, never
+    `abspath`, or `assets/fonts` is looked up inside `~/.claude/skills/`.
+29. **Comic Sans MS is not redistributable; Comic Neue is (OFL).** Ship the open face, detect the system one,
+    and make the fallback explicit rather than silent. matplotlib needs `fontManager.addfont()`; XeLaTeX needs
+    `[Path=...]` file names or a system install.
+30. **`%` in a TeX preamble inside a `%`-formatted Python string must be `%%`** — TeX comments and Python
+    placeholders collide. Keep format placeholders (`%s`) unescaped.
+31. **Verify claims, not memory.** The rebuild claim (0.5% mean pixel error) and the spacing numbers were
+    re-measured by `verify/check_repo.py`; one of those checks caught a stale committed `.tex` that still
+    pointed at an absolute path.

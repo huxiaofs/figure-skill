@@ -5,7 +5,7 @@ pdfstream.py / paints.py. The TikZ picture uses x=1pt, y=-1pt so those numbers a
 
   python3 gen_bcopd.py out.tex          # then: xelatex out.tex
 
-Reused from the original (not re-derived): the FontAwesome glyph subset (fonts/FAsub.ttf, cmap added)
+Reused from the original (not re-derived): the FontAwesome glyph subset (assets/fonts/FAsub.ttf, cmap added)
 and the outlines of the organic icons (people, flame, cap, hexagon) from icons.json.
 Everything else (frames, boxes, arrows, text, tables, cylinder) is generated from numbers below.
 """
@@ -17,6 +17,11 @@ import os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ICONS = json.load(open(os.path.join(HERE, 'icons.json')))
+# the FontAwesome subset lives in <repo>/assets/fonts; also accept an old local fonts/ dir
+FA_DIR = os.path.normpath(os.path.join(HERE, '..', '..', '..', 'assets', 'fonts'))
+if not os.path.isdir(FA_DIR):
+    FA_DIR = os.path.join(HERE, 'fonts')
+assert os.path.isfile(os.path.join(FA_DIR, 'FAsub.ttf')), 'FAsub.ttf not found in ' + FA_DIR
 W, H = 504.87, 258.44
 
 out = []
@@ -391,11 +396,18 @@ text(165.0, 252.0, '(d) Online Multi-Interest Retrieval (student only)', 7.57)
 pre = r'''\documentclass[border=0bp]{standalone}
 \usepackage{fontspec,mathspec}
 \usepackage{xcolor,amsmath}
-\setmainfont{Comic Sans MS}
-\setmathsfont(Digits,Latin,Greek){Comic Sans MS}
-\newfontface\FA[Path=%s/fonts/]{FAsub.ttf}
+\IfFontExistsTF{Comic Sans MS}{%%
+  \setmainfont{Comic Sans MS}\setmathsfont(Digits,Latin,Greek){Comic Sans MS}%%
+}{\IfFontExistsTF{Comic Neue}{%%
+  \setmainfont{Comic Neue}\setmathsfont(Digits,Latin,Greek){Comic Neue}%%
+}{%%
+  %% fall back to the Comic Neue shipped in assets/fonts (OFL): no system install needed
+  \setmainfont{ComicNeue-Regular.ttf}[Path=%s/,BoldFont=ComicNeue-Bold.ttf]%%
+  \setmathsfont(Digits,Latin,Greek)[Path=%s/,BoldFont=ComicNeue-Bold.ttf]{ComicNeue-Regular.ttf}%%
+}}
+\newfontface\FA[Path=%s/]{FAsub.ttf}
 \usepackage{tikz}
-''' % HERE.replace('\\', '/')
+''' % ((FA_DIR.replace('\\', '/'),) * 3)
 for n, (r, g, b) in colors.items():
     pre += r'\definecolor{%s}{rgb}{%s,%s,%s}' % (n, f(r), f(g), f(b)) + '\n'
 pre += r'''\begin{document}
